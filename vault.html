@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vault Simulation | Lockline Cleveland</title>
+    <meta
+      name="description"
+      content="Try the Lockline commitment vault simulation with an irreversible lock timer and animated sealing sequence."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=Chivo+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="grain"></div>
+
+    <header class="site-header">
+      <a class="brand brand-video-mark" href="./index.html" aria-label="Lockline home">
+        <video class="brand-logo-video" autoplay loop muted playsinline preload="metadata" aria-hidden="true">
+          <source src="./assets/logoanimation.mp4" type="video/mp4" />
+        </video>
+        <span class="sr-only">Lockline by Hardline</span>
+      </a>
+      <nav class="main-nav">
+        <a href="./index.html">Home</a>
+        <a href="./about.html">About</a>
+      </nav>
+    </header>
+
+    <main class="narrow">
+      <section class="card vault-top">
+        <p class="kicker">VAULT DEMO</p>
+        <h1>Simulate the No-Turning-Back Lock</h1>
+        <p>
+          This demo now mirrors the physical process. Start a session to trigger the
+          phone-in animation, then watch the timer run without a cancel route.
+        </p>
+      </section>
+
+      <section class="card vector-panel">
+        <div class="vector-head">
+          <h2>Sealing Sequence Visual</h2>
+          <button id="replay-animation" class="button button-ghost button-small" type="button">
+            Replay Animation
+          </button>
+        </div>
+
+        <div id="lock-animation" class="lock-animation" aria-live="polite">
+          <svg viewBox="0 0 720 320" role="img" aria-label="Animated phone entering and sealing inside a vault slot">
+            <defs>
+              <linearGradient id="steelOuter" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#5a4f49" />
+                <stop offset="100%" stop-color="#2f2724" />
+              </linearGradient>
+              <linearGradient id="steelInner" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#927e71" />
+                <stop offset="100%" stop-color="#544740" />
+              </linearGradient>
+              <linearGradient id="phoneFace" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#242b33" />
+                <stop offset="100%" stop-color="#0f1419" />
+              </linearGradient>
+            </defs>
+
+            <rect class="vault-shell-svg" x="40" y="40" width="640" height="240" rx="24" fill="url(#steelOuter)" />
+            <rect class="vault-plate-svg" x="90" y="78" width="420" height="164" rx="18" fill="url(#steelInner)" />
+            <rect class="slot-opening-svg" x="116" y="108" width="236" height="104" rx="14" />
+
+            <g class="anim-phone" transform="translate(0 0)">
+              <rect x="22" y="128" width="134" height="66" rx="14" fill="#06080b" />
+              <rect x="28" y="134" width="122" height="54" rx="10" fill="url(#phoneFace)" />
+              <circle cx="40" cy="160" r="5" fill="#2b343f" />
+              <circle cx="132" cy="160" r="4" fill="#8f9db1" opacity="0.5" />
+            </g>
+
+            <g class="slot-door-wrap">
+              <rect class="slot-door-svg" x="352" y="104" width="136" height="112" rx="14" />
+              <rect class="slot-handle-svg" x="448" y="142" width="18" height="38" rx="8" />
+            </g>
+
+            <g class="bolt-stack">
+              <rect class="bolt-svg bolt-top" x="496" y="122" width="20" height="14" rx="4" />
+              <rect class="bolt-svg bolt-bottom" x="496" y="186" width="20" height="14" rx="4" />
+            </g>
+
+            <circle class="status-dot-svg" cx="546" cy="96" r="11" />
+            <text class="status-label-svg" x="566" y="102">STATUS</text>
+          </svg>
+        </div>
+
+        <p class="animation-status">
+          Sequence State: <span id="anim-status">READY</span>
+        </p>
+      </section>
+
+      <section class="card vault-shell">
+        <div id="vault-setup" class="vault-setup">
+          <h2>Start Session</h2>
+          <form id="lock-form" class="lock-form">
+            <label>
+              Phone label
+              <input id="device-name" type="text" required placeholder="iPhone 15 / Pixel / etc." />
+            </label>
+            <label>
+              Lock duration
+              <select id="duration" required>
+                <option value="">Choose duration</option>
+                <option value="4">4 hours</option>
+                <option value="8">8 hours</option>
+                <option value="24">24 hours</option>
+                <option value="168">7 days</option>
+                <option value="720">30 days</option>
+              </select>
+            </label>
+
+            <label class="checkline">
+              <input id="accept-policy" type="checkbox" required />
+              I understand this is irreversible until the countdown reaches zero.
+            </label>
+
+            <label class="checkline">
+              <input id="accept-emergency" type="checkbox" required />
+              I understand there are no emergency overrides.
+            </label>
+
+            <button class="button danger" type="submit">Seal Vault</button>
+          </form>
+        </div>
+
+        <div id="vault-live" class="vault-live hidden" aria-live="polite">
+          <h2>Vault Sealed</h2>
+          <p class="timer-label">TIME REMAINING</p>
+          <p id="timer" class="timer">--:--:--:--</p>
+          <div class="live-grid">
+            <p><strong>Device:</strong> <span id="live-device">-</span></p>
+            <p><strong>Duration:</strong> <span id="live-duration">-</span></p>
+            <p><strong>Lock ID:</strong> <span id="live-id">-</span></p>
+            <p><strong>Release Time:</strong> <span id="live-release">-</span></p>
+          </div>
+          <p class="warn">Manual override disabled. Please return at release time.</p>
+        </div>
+
+        <div id="vault-release" class="vault-release hidden">
+          <h2>Release Window Open</h2>
+          <p>The timer reached zero. In the real service, this is when pickup is allowed.</p>
+          <button id="release-button" class="button">Clear Demo Lock</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>LOCKLINE / HARDLINE - Cleveland, Ohio</p>
+      <p><a href="./index.html">Back to landing page</a></p>
+    </footer>
+
+    <script src="./logo.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
